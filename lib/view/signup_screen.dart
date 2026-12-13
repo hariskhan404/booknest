@@ -29,95 +29,97 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  // Custom TextField
+  // Custom Text Field
   Widget customTextField({
     required String hint,
     required IconData prefixIcon,
     required TextEditingController controller,
-    bool isPassword = false,
-    bool isConfirmPassword = false,
+    RxBool? visibility,
   }) {
-    return Obx(() {
-
-      bool isObscure = false;
-
-      if (isPassword) {
-        isObscure = !isPasswordVisible.value;
-      } else if (isConfirmPassword) {
-        isObscure = !isConfirmPasswordVisible.value;
-      }
-
-      return TextField(
+    if (visibility == null) {
+      return buildTextField(
+        hint: hint,
+        prefixIcon: prefixIcon,
         controller: controller,
-        obscureText: isObscure,
-        keyboardType: isPassword || isConfirmPassword
-            ? TextInputType.visiblePassword
-            : TextInputType.text,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(
-            fontSize: 13,
-            color: Color(0xFF9292A5),
-          ),
+      );
+    }
 
-          prefixIcon: Icon(
-            prefixIcon,
+    return Obx(() {
+      final isVisible = visibility.value;
+
+      return buildTextField(
+        hint: hint,
+        prefixIcon: prefixIcon,
+        controller: controller,
+        obscureText: !isVisible,
+        suffixIcon: IconButton(
+          onPressed: () {
+            visibility.value = !visibility.value;
+          },
+          icon: Icon(
+            isVisible
+                ? Icons.visibility
+                : Icons.visibility_outlined,
             size: 19,
             color: const Color(0xFF9292A5),
-          ),
-
-          suffixIcon: (isPassword || isConfirmPassword)
-              ? IconButton(
-            onPressed: () {
-              if (isPassword) {
-                isPasswordVisible.value =
-                !isPasswordVisible.value;
-              } else {
-                isConfirmPasswordVisible.value =
-                !isConfirmPasswordVisible.value;
-              }
-            },
-            icon: Icon(
-              isObscure
-                  ? Icons.visibility_outlined
-                  : Icons.visibility,
-              size: 19,
-              color: const Color(0xFF9292A5),
-            ),
-          )
-              : null,
-
-          filled: true,
-          fillColor: Colors.white,
-
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 17,
-            horizontal: 12,
-          ),
-
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Color(0xFFE8E6F0),
-            ),
-          ),
-
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Color(0xFFE8E6F0),
-            ),
-          ),
-
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: primaryColor,
-            ),
           ),
         ),
       );
     });
+  }
+
+  // Text Field UI
+  Widget buildTextField({
+    required String hint,
+    required IconData prefixIcon,
+    required TextEditingController controller,
+    bool obscureText = false,
+    Widget? suffixIcon,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      keyboardType: obscureText
+          ? TextInputType.visiblePassword
+          : TextInputType.text,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(
+          fontSize: 13,
+          color: Color(0xFF9292A5),
+        ),
+        prefixIcon: Icon(
+          prefixIcon,
+          size: 19,
+          color: const Color(0xFF9292A5),
+        ),
+        suffixIcon: suffixIcon,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 17,
+          horizontal: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: Color(0xFFE8E6F0),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: Color(0xFFE8E6F0),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: primaryColor,
+          ),
+        ),
+      ),
+    );
   }
 
   // Field Label
@@ -137,85 +139,81 @@ class _SignupScreenState extends State<SignupScreen> {
 
   // Signup Function
   void signup() {
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final confirmPassword = confirmPasswordController.text;
 
-    if (nameController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty ||
-        passwordController.text.isEmpty ||
-        confirmPasswordController.text.isEmpty) {
-
+    if (name.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
       Get.snackbar(
         'Error',
         'Please fill all fields',
         snackPosition: SnackPosition.BOTTOM,
       );
-
       return;
     }
 
-    if (!GetUtils.isEmail(emailController.text.trim())) {
+    if (!GetUtils.isEmail(email)) {
       Get.snackbar(
         'Error',
         'Please enter a valid email',
         snackPosition: SnackPosition.BOTTOM,
       );
-
       return;
     }
 
-    if (passwordController.text.length < 6) {
+    if (password.length < 6) {
       Get.snackbar(
         'Error',
         'Password must be at least 6 characters',
         snackPosition: SnackPosition.BOTTOM,
       );
-
       return;
     }
 
-    if (passwordController.text != confirmPasswordController.text) {
+    if (password != confirmPassword) {
       Get.snackbar(
         'Error',
         'Passwords do not match',
         snackPosition: SnackPosition.BOTTOM,
       );
-
       return;
     }
 
     // Connect Signup API here
+    Get.snackbar(
+      'Success',
+      'Validation successful!',
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FC),
-
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
-
           child: Column(
             children: [
-
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       const SizedBox(height: 42),
 
-                      // Custom Back Button
+                      // Back Button
                       InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
+                        onTap: Get.back,
                         borderRadius: BorderRadius.circular(5),
-
                         child: Container(
                           height: 40,
                           width: 40,
-
                           decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(
@@ -224,7 +222,6 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                             borderRadius: BorderRadius.circular(5),
                           ),
-
                           child: const Icon(
                             Icons.arrow_back_rounded,
                             color: Color(0xFF25243A),
@@ -235,7 +232,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                       const SizedBox(height: 22),
 
-                      // Heading
                       const Text(
                         'Create account',
                         style: TextStyle(
@@ -259,7 +255,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                       // Full Name
                       fieldLabel('Full name'),
-
                       customTextField(
                         hint: 'Enter your full name',
                         prefixIcon: Icons.person_outline,
@@ -270,7 +265,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                       // Email
                       fieldLabel('Email'),
-
                       customTextField(
                         hint: 'Enter your email',
                         prefixIcon: Icons.mail_outline,
@@ -281,24 +275,22 @@ class _SignupScreenState extends State<SignupScreen> {
 
                       // Password
                       fieldLabel('Password'),
-
                       customTextField(
                         hint: 'At least 6 characters',
                         prefixIcon: Icons.lock_outline,
                         controller: passwordController,
-                        isPassword: true,
+                        visibility: isPasswordVisible,
                       ),
 
                       const SizedBox(height: 16),
 
                       // Confirm Password
                       fieldLabel('Confirm password'),
-
                       customTextField(
                         hint: 'Re-enter your password',
                         prefixIcon: Icons.lock_outline,
                         controller: confirmPasswordController,
-                        isConfirmPassword: true,
+                        visibility: isConfirmPasswordVisible,
                       ),
 
                       const SizedBox(height: 24),
@@ -307,20 +299,16 @@ class _SignupScreenState extends State<SignupScreen> {
                       SizedBox(
                         width: double.infinity,
                         height: 48,
-
                         child: ElevatedButton(
                           onPressed: signup,
-
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryColor,
                             foregroundColor: Colors.white,
                             elevation: 0,
-
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(11),
                             ),
                           ),
-
                           child: const Text(
                             'Sign Up',
                             style: TextStyle(
@@ -341,12 +329,9 @@ class _SignupScreenState extends State<SignupScreen> {
                   top: 15,
                   bottom: 35,
                 ),
-
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-
                   children: [
-
                     const Text(
                       'Already have an account? ',
                       style: TextStyle(
@@ -354,12 +339,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         color: Color(0xFF9292A5),
                       ),
                     ),
-
                     GestureDetector(
-                      onTap: () {
-                        Get.back();
-                      },
-
+                      onTap: Get.back,
                       child: Text(
                         'Login',
                         style: TextStyle(

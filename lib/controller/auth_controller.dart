@@ -33,7 +33,8 @@ class AuthController extends GetxController {
         final data = response['data'];
         final user = data['user'];
 
-        Get.offAll(() => DashboardScreen(user: user,));
+        Get.offAll(() => DashboardScreen());
+        // user: user,
         Get.snackbar(
           'Success',
           response['message'] ?? 'Login successful',
